@@ -1,0 +1,396 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum LeadSource {
+  INSTAGRAM
+  WHATSAPP
+  WEBSITE
+  REFERRAL
+  WALK_IN
+  PHONE
+  OTHER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUOTED
+  BOOKING_PENDING
+  BOOKED
+  LOST
+}
+
+enum LostReason {
+  PRICE
+  NO_RESPONSE
+  DATE_UNAVAILABLE
+  CHOSE_COMPETITOR
+  NOT_A_FIT
+  OTHER
+}
+
+enum ResourceType {
+  CAMERA
+  LIGHTING
+  AUDIO
+  STAFF
+  DECOR
+  BACKDROP
+  WORKSTATION
+  OTHER
+}
+
+enum DepositStatus {
+  NOT_REQUESTED
+  REQUESTED
+  PAID
+  WAIVED
+}
+
+enum BookingStatus {
+  DRAFT
+  PENDING_DEPOSIT
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum TemplateType {
+  FIRST_REPLY
+  QUOTE
+  BOOKING_CONFIRMATION
+  DEPOSIT_REQUEST
+  REMINDER
+  FOLLOW_UP
+  LOST_LEAD_FOLLOW_UP
+  OTHER
+}
+
+enum ActivityType {
+  LEAD_CREATED
+  LEAD_UPDATED
+  LEAD_STATUS_CHANGED
+  BOOKING_CREATED
+  BOOKING_UPDATED
+  DEPOSIT_UPDATED
+  NOTE_ADDED
+  TEMPLATE_COPIED
+  OTHER
+}
+
+model Tenant {
+  id               String            @id @default(cuid())
+  name             String
+  slug             String            @unique
+  users            User[]
+  contacts         Contact[]
+  leads            Lead[]
+  pipelineStages   PipelineStage[]
+  spaces           Space[]
+  resources        Resource[]
+  packages         Package[]
+  addOns           AddOn[]
+  bookings         Booking[]
+  bookingResources BookingResource[]
+  bookingAddOns    BookingAddOn[]
+  notes            Note[]
+  activities       Activity[]
+  messageTemplates MessageTemplate[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model User {
+  id                String     @id @default(cuid())
+  tenantId          String
+  tenant            Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name              String?
+  email             String
+  role              String     @default("OWNER")
+  notesCreated      Note[]
+  activitiesCreated Activity[]
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+}
+
+model Contact {
+  id           String     @id @default(cuid())
+  tenantId     String
+  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name         String
+  email        String?
+  phone        String?
+  socialHandle String?
+  tags         String[]   @default([])
+  notes        String?
+  leads        Lead[]
+  bookings     Booking[]
+  notesList    Note[]
+  activities   Activity[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+}
+
+model PipelineStage {
+  id        String     @id @default(cuid())
+  tenantId  String
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name      String
+  status    LeadStatus
+  sortOrder Int
+  isDefault Boolean    @default(false)
+  leads     Lead[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model Lead {
+  id               String        @id @default(cuid())
+  tenantId         String
+  tenant           Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contactId        String?
+  contact          Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  stageId          String?
+  stage            PipelineStage? @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  name             String
+  email            String?
+  phone            String?
+  socialHandle     String?
+  source           LeadSource
+  status           LeadStatus    @default(NEW)
+  requestedStart   DateTime?
+  requestedEnd     DateTime?
+  requestedService String?
+  budget           Decimal?      @db.Decimal(10, 2)
+  notes            String?
+  nextActionAt     DateTime?
+  lostReason       LostReason?
+  bookings         Booking[]
+  notesList        Note[]
+  activities       Activity[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([tenantId, source])
+  @@index([tenantId, nextActionAt])
+}
+
+model Space {
+  id              String    @id @default(cuid())
+  tenantId        String
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name            String
+  capacity        Int?
+  baseHourlyPrice Decimal   @db.Decimal(10, 2)
+  description     String?
+  isActive        Boolean   @default(true)
+  packages        Package[]
+  bookings        Booking[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model Resource {
+  id               String            @id @default(cuid())
+  tenantId         String
+  tenant           Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name             String
+  type             ResourceType
+  quantity         Int               @default(1)
+  unitPrice        Decimal           @default(0) @db.Decimal(10, 2)
+  description      String?
+  isActive         Boolean           @default(true)
+  bookingResources BookingResource[]
+  addOns           AddOn[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model Package {
+  id              String    @id @default(cuid())
+  tenantId        String
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name            String
+  durationMinutes Int
+  basePrice       Decimal   @db.Decimal(10, 2)
+  description     String?
+  defaultSpaceId  String?
+  defaultSpace    Space?    @relation(fields: [defaultSpaceId], references: [id], onDelete: SetNull)
+  isActive        Boolean   @default(true)
+  bookings        Booking[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model AddOn {
+  id               String         @id @default(cuid())
+  tenantId         String
+  tenant           Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name             String
+  price            Decimal        @db.Decimal(10, 2)
+  description      String?
+  linkedResourceId String?
+  linkedResource   Resource?      @relation(fields: [linkedResourceId], references: [id], onDelete: SetNull)
+  isActive         Boolean        @default(true)
+  bookingAddOns    BookingAddOn[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model Booking {
+  id               String            @id @default(cuid())
+  tenantId         String
+  tenant           Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contactId        String?
+  contact          Contact?          @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  leadId           String?
+  lead             Lead?             @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  spaceId          String
+  space            Space             @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+  packageId        String?
+  package          Package?          @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  startAt          DateTime
+  endAt            DateTime
+  totalPrice       Decimal           @db.Decimal(10, 2)
+  depositAmount    Decimal           @default(0) @db.Decimal(10, 2)
+  depositStatus    DepositStatus     @default(NOT_REQUESTED)
+  status           BookingStatus     @default(DRAFT)
+  notes            String?
+  bookingResources BookingResource[]
+  bookingAddOns    BookingAddOn[]
+  notesList        Note[]
+  activities       Activity[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  cancelledAt      DateTime?
+  completedAt      DateTime?
+
+  @@index([tenantId])
+  @@index([tenantId, startAt])
+  @@index([tenantId, status])
+  @@index([tenantId, spaceId, startAt, endAt])
+}
+
+model BookingResource {
+  id         String   @id @default(cuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bookingId  String
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+  quantity   Int      @default(1)
+  price      Decimal  @default(0) @db.Decimal(10, 2)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([bookingId, resourceId])
+  @@index([tenantId])
+  @@index([tenantId, resourceId])
+}
+
+model BookingAddOn {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  addOnId   String
+  addOn     AddOn    @relation(fields: [addOnId], references: [id], onDelete: Restrict)
+  quantity  Int      @default(1)
+  price     Decimal  @default(0) @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([bookingId, addOnId])
+  @@index([tenantId])
+}
+
+model Note {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contactId   String?
+  contact     Contact? @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  leadId      String?
+  lead        Lead?    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  bookingId   String?
+  booking     Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  body        String
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId])
+  @@index([tenantId, contactId])
+  @@index([tenantId, leadId])
+  @@index([tenantId, bookingId])
+}
+
+model Activity {
+  id          String       @id @default(cuid())
+  tenantId    String
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  type        ActivityType
+  message     String
+  contactId   String?
+  contact     Contact?     @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  leadId      String?
+  lead        Lead?        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  bookingId   String?
+  booking     Booking?     @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  metadata    Json?
+  createdById String?
+  createdBy   User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+
+  @@index([tenantId])
+  @@index([tenantId, contactId])
+  @@index([tenantId, leadId])
+  @@index([tenantId, bookingId])
+}
+
+model MessageTemplate {
+  id        String       @id @default(cuid())
+  tenantId  String
+  tenant    Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name      String
+  type      TemplateType
+  body      String
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@index([tenantId, type])
+}
