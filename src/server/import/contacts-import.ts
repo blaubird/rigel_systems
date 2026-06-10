@@ -17,7 +17,13 @@ const contactCsvRowSchema = z.object({
 });
 
 function toContactInput(values: Record<string, string>): CreateContactInput {
-  const parsed = contactCsvRowSchema.parse(values);
+  const result = contactCsvRowSchema.safeParse(values);
+
+  if (!result.success) {
+    throw new Error(result.error.issues.map((issue) => issue.message).join("; "));
+  }
+
+  const parsed = result.data;
 
   return {
     name: parsed.name,

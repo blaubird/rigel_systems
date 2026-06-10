@@ -19,17 +19,28 @@ const leadCsvRowSchema = z.object({
   nextActionAt: z.string().trim().optional().default(""),
 });
 
-function optionalDate(value: string) {
+function optionalDate(value: string, fieldName: string) {
   if (!value) {
     return undefined;
   }
 
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date;
+
+  if (Number.isNaN(date.getTime())) {
+    throw new Error(`${fieldName} must be a valid date.`);
+  }
+
+  return date;
 }
 
 function toLeadInput(values: Record<string, string>): CreateLeadInput {
-  const parsed = leadCsvRowSchema.parse(values);
+  const result = leadCsvRowSchema.safeParse(values);
+
+  if (!result.success) {
+    throw new Error(result.error.issues.map((issue) => issue.message).join("; "));
+  }
+
+  const parsed = result.data;
 
   return {
     name: parsed.name,
@@ -40,7 +51,7 @@ function toLeadInput(values: Record<string, string>): CreateLeadInput {
     status: parsed.status as LeadStatus,
     requestedService: parsed.requestedService,
     notes: parsed.notes,
-    nextActionAt: optionalDate(parsed.nextActionAt),
+    nextActionAt: optionalDate(parsed.nextActionAt, "nextActionAt"),
   };
 }
 

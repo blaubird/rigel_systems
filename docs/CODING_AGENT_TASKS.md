@@ -6,10 +6,11 @@
 4. Minimal Internal Screens - done
 5. Pilot Dashboard, Templates, and Workflow Polish - done
 6. Pilot Data Import and Studio Configuration - done
-7. Pilot Readiness QA and Bug Bash - next
-8. Leads Board
-9. Booking Calendar
-10. Booking Detail Drawer
+7. Git Hygiene and Baseline Checkpoint - done
+8. Pilot Readiness QA and Bug Bash - done
+9. Leads Board - next
+10. Booking Calendar
+11. Booking Detail Drawer
 
 ## Task Notes
 

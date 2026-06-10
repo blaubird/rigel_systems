@@ -2,6 +2,10 @@ const baseUrl = process.env.APP_URL ?? "http://localhost:3000";
 
 const checks = [
   {
+    path: "/",
+    expected: ["StudioOps MVP", "Pilot configuration ready"],
+  },
+  {
     path: "/dashboard",
     expected: [
       "Dashboard",
@@ -23,6 +27,10 @@ const checks = [
     ],
   },
   {
+    path: "/clients",
+    expected: ["Clients", "Create contact", "Contact detail"],
+  },
+  {
     path: "/bookings",
     expected: [
       "Bookings",
@@ -37,6 +45,14 @@ const checks = [
   {
     path: "/templates",
     expected: ["Templates", "First reply to inquiry", "Copy"],
+  },
+  {
+    path: "/settings",
+    expected: ["Settings", "Studio", "Pilot checklist"],
+  },
+  {
+    path: "/import",
+    expected: ["Import", "Contacts", "Leads", "Preview", "Import valid rows"],
   },
 ];
 

@@ -23,6 +23,7 @@
     "db:verify-conflicts": "tsx scripts/verify-conflicts.ts",
     "db:verify-actions": "tsx scripts/verify-server-actions.ts",
     "db:verify-pilot-config": "tsx scripts/verify-pilot-config.ts",
+    "pilot:verify": "tsx scripts/verify-pilot-readiness.ts",
     "ui:verify-routes": "tsx scripts/verify-ui-routes.ts"
   },
   "dependencies": {

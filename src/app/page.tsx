@@ -79,7 +79,7 @@ export default function Home() {
             </div>
           </div>
           <div className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
-            Foundation ready. Next task: Schema and Seed.
+            Pilot configuration ready. Next task: Pilot readiness QA.
           </div>
         </header>
 

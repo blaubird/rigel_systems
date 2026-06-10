@@ -82,6 +82,7 @@ Verify pilot configuration with:
 
 ```bash
 npm run db:verify-pilot-config
+npm run pilot:verify
 ```
 
 ## Environment Variables
@@ -111,6 +112,7 @@ npm run db:verify-seed
 npm run db:verify-conflicts
 npm run db:verify-actions
 npm run db:verify-pilot-config
+npm run pilot:verify
 npm run ui:verify-routes
 npm run db:studio
 npm run prisma:generate
@@ -120,11 +122,10 @@ npm run prisma:seed
 
 ## Current MVP Phase
 
-Task 07: pilot data import and studio configuration. The app has schema, seed data, conflict engine, server actions/queries, minimal internal screens, dashboard attention items, lead/booking detail workflows, notes, copy-ready templates, pilot configuration, and pasted CSV imports.
+Task 08: pilot readiness QA and bug bash. The app has schema, seed data, conflict engine, server actions/queries, minimal internal screens, dashboard attention items, lead/booking detail workflows, notes, copy-ready templates, pilot configuration, pasted CSV imports, and server-side pilot readiness verification.
 
 ## Next Task List
 
-1. Task 08: Pilot Readiness QA and Bug Bash
-2. Leads Board
-3. Booking Calendar
-4. Booking Detail Drawer
+1. Leads Board
+2. Booking Calendar
+3. Booking Detail Drawer

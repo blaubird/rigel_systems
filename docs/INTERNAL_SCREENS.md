@@ -4,6 +4,7 @@ Task 05 added minimal internal screens. Task 06 added pilot workflow polish with
 
 ## Routes
 
+- `/`: lightweight module overview and current MVP status.
 - `/dashboard`: shows summary metrics plus attention panels for new leads, due follow-ups, upcoming bookings, unpaid requested deposits, and today's bookings.
 - `/leads`: lists seeded leads, creates leads, updates lead status/lost reason, shows selected lead detail, adds lead notes, shows relevant templates, and converts leads to draft bookings with a link to the created booking.
 - `/clients`: lists contacts, creates contacts, and shows a simple selected contact detail area.
@@ -42,4 +43,10 @@ Task 07 behavior is covered by:
 
 ```bash
 npm run db:verify-pilot-config
+```
+
+Task 08 route QA covers `/`, `/dashboard`, `/leads`, `/clients`, `/bookings`, `/catalog`, `/templates`, `/settings`, `/import`, plus seeded lead and booking detail URLs:
+
+```bash
+npm run ui:verify-routes
 ```
